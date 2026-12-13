@@ -134,7 +134,7 @@ The guards run in this order for every request:
 
 - **Login** (`POST /auth/login`) verifies the bcrypt hash and signs a JWT `{ sub, tv }`, where `tv` is the user's `tokenVersion`. It sets the JWT as a cookie and returns `{ user }`. **The token is never in the response body and never touches `localStorage`.**
   - The cookie is `access_token`, with `HttpOnly`, `SameSite=Lax`, `Path=/api`, `Max-Age` equal to the JWT lifetime, and `Secure` when `COOKIE_SECURE=true` (required in production, `false` on local http).
-- **Same-origin delivery:** the browser only talks to the Next.js origin. `next.config.ts` rewrites `/api/:path*` to the NestJS server (`API_PROXY_TARGET`), so the cookie is first-party and no browser CORS is involved. The backend CORS allowlist (`CORS_ORIGIN`, `credentials: true`) exists only for direct calls such as Swagger or tools.
+- **Same-origin delivery:** the browser only talks to the Next.js origin. `next.config.ts` rewrites `/api/:path*` to the NestJS server (`API_PROXY_TARGET`), so the cookie is first-party and no browser CORS is involved. The backend CORS allowlist (`CORS_ORIGIN`, `credentials: true`) exists only for cross-origin browser clients on an allowlisted origin. Swagger UI is used through the client origin (`/api/docs` via the proxy) so its state-changing calls pass the Origin check.
 - **CSRF**, for every unsafe method (`POST`, `PUT`, `PATCH`, `DELETE`):
   1. `SameSite=Lax` stops the cookie from being sent on cross-site subrequests.
   2. Middleware requires the custom header `X-CSRF-Protection: 1`. A cross-origin page cannot set it without a CORS preflight, and the preflight is refused for origins outside the allowlist.
@@ -168,7 +168,7 @@ The guards run in this order for every request:
 
 ## 6. API design
 
-REST, JSON, prefix `/api`, Swagger UI at `/api/docs` (cookie auth). Unsafe methods require `X-CSRF-Protection: 1` (section 4.1).
+REST, JSON, prefix `/api`, Swagger UI at `/api/docs` and OpenAPI JSON at `/api/docs-json`, with two security schemes: `cookie` (`access_token`) and `csrf` (the `X-CSRF-Protection` header, entered once with **Authorize**). Unsafe methods require `X-CSRF-Protection: 1` (section 4.1).
 - DTOs use `class-validator` with a global `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`.
 - Error shape: `{ statusCode, message, error }`.
 - Status codes: `400` validation / bad ID, `401`, `403`, `404`, `409` conflict or invalid transition.

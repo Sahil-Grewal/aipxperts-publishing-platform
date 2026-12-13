@@ -76,8 +76,8 @@ The seed creates two tenants, each with every required role:
 Development, with watch mode:
 
 ```bash
-npm run dev:server   # http://localhost:4000/api, Swagger UI at http://localhost:4000/api/docs
-npm run dev:client   # http://localhost:3000
+npm run dev:server   # API on http://localhost:4000/api
+npm run dev:client   # app on http://localhost:3000, Swagger UI on http://localhost:3000/api/docs
 ```
 
 Production build and start:
@@ -92,11 +92,15 @@ Health checks: `GET /api/health` (liveness) and `GET /api/health/ready` (databas
 
 ## API documentation
 
-Swagger/OpenAPI is served at **`/api/docs`** by the running server, for example http://localhost:4000/api/docs. To call protected endpoints from Swagger:
+The NestJS server serves Swagger UI at **`/api/docs`** and the raw OpenAPI JSON at **`/api/docs-json`**.
 
-1. Log in with `POST /api/auth/login`, which sets the httpOnly cookie for the API origin.
-2. Add the header `X-CSRF-Protection: 1` to state-changing requests.
-3. As Super Admin, add `X-Tenant-Id` to tenant-scoped requests.
+**Open it through the client origin, http://localhost:3000/api/docs**, which the Next.js proxy forwards to the API. On the API's own origin (http://localhost:4000/api/docs) the docs are readable, but "Try it out" POST requests are refused with `403` by the CSRF Origin check, because `http://localhost:4000` is not in `CORS_ORIGIN`.
+
+To call protected endpoints:
+
+1. Click **Authorize**, enter `1` for **csrf** (`X-CSRF-Protection`) and apply it. Leave the cookie field empty.
+2. Run `POST /api/auth/login` with a seeded account. The response sets the httpOnly `access_token` cookie, which the browser sends with later calls.
+3. As Super Admin, fill the `X-Tenant-Id` header on tenant-scoped routes; tenant IDs come from `GET /api/tenants`. Tenant users need no header.
 
 Main endpoints:
 
@@ -188,3 +192,4 @@ The frontend has no automated tests; it is checked by type-check, lint, producti
 - **Permission changes** take effect on the server on the next request, but the signed-in user's navigation updates only after a reload.
 - **No public, anonymous content-delivery API**, no password reset and no user deactivation: the PDF does not require them.
 - **No frontend automated tests** (see above).
+- **Mobile check not finished (incomplete):** the layout is responsive (wrapping toolbars, horizontally scrollable tables), but only the login, users and tenant screens were checked at phone width. The content, approval, publishing, dashboard and settings screens have not been checked on mobile (checklist FE-T14).

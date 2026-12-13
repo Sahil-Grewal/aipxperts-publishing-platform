@@ -518,3 +518,17 @@ save this entire prompt verbatim in prompts/backend-prompts.md
 don't start another review cycle automatically.
 don't modify anything outside workspace.
 implement fixes directly. at completion summarize fixed findings open findings, test/build results and any submission blocking issues
+
+## Prompt 8 — Final submission-readiness check
+
+Perform a final submission-readiness check against all six submission requirements in the assignment.
+Inspect the actual workspace and verify:
+
+1. Git repository contains frontend and backend source code.
+2. README has complete setup, environment variables, and run commands.
+3. Swagger/OpenAPI documentation is implemented and accessible.
+4. Test credentials cover all implemented roles and tenant access.
+5. Architecture, assumptions, and key design decisions are documented.
+6. Completed features, known limitations, and incomplete features are clearly listed.
+
+Fix any missing documentation or submission-related gaps without changing working business logic unnecessarily. Never include actual secrets in documentation. Verify all links, commands, credentials, and documentation against the real implementation. Save this prompt in the appropriate prompt-history file and report any remaining gaps.
