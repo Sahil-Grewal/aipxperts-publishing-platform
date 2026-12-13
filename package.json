@@ -1,0 +1,13 @@
+{
+  "name": "aipxperts-publishing-platform",
+  "private": true,
+  "description": "Multi-tenant content management and publishing platform (client: Next.js, server: NestJS)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run start:dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "lint": "npm --prefix server run lint && npm --prefix client run lint",
+    "test": "npm --prefix server test && npm --prefix server run test:e2e"
+  }
+}
